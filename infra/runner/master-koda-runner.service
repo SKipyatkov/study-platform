@@ -1,0 +1,22 @@
+[Unit]
+Description=Master Koda isolated code execution broker (dedicated host only)
+After=docker.service network.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=mk-runner
+Group=mk-runner
+SupplementaryGroups=docker
+WorkingDirectory=/opt/master-koda/infra/runner
+EnvironmentFile=/etc/master-koda/runner.env
+ExecStart=/usr/bin/node /opt/master-koda/infra/runner/server.mjs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+# Copy to livekit.yaml. Replace keys, domain and certificates before enabling video.
+port: 7880
+bind_addresses:
+  - "0.0.0.0"
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50199
+  use_external_ip: true
+keys:
+  REPLACE_API_KEY: REPLACE_WITH_RANDOM_SECRET_AT_LEAST_32_CHARACTERS
+room:
+  auto_create: false
+  enable_remote_unmute: false
+  max_participants: 9
+turn:
+  enabled: true
+  domain: turn.example.invalid
+  # 443 requires a dedicated video IP and binding privilege; use external TLS LB
+  # forwarding public 443 to 5349, or explicitly authorize low-port binding.
+  tls_port: 5349
+  udp_port: 3478
+  cert_file: /etc/livekit/certs/fullchain.pem
+  key_file: /etc/livekit/certs/privkey.pem
+logging:
+  level: info

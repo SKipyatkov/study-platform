@@ -1,0 +1,66 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${APP_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3001
+      DB_PATH: /data/platform.sqlite
+      DEMO_MODE: ${DEMO_MODE:-0}
+      RUNNER_URL: ${RUNNER_URL:-}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_URL: ${LIVEKIT_API_URL:-}
+      LIVEKIT_AUTO_CREATE_DISABLED: ${LIVEKIT_AUTO_CREATE_DISABLED:-0}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    volumes:
+      - app-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  livekit:
+    profiles: [video]
+    image: ${LIVEKIT_IMAGE:-livekit/livekit-server:v1.13.11}
+    restart: unless-stopped
+    # Dedicated Linux video host; host networking preserves ICE public addresses.
+    network_mode: host
+    command: [--config, /etc/livekit/livekit.yaml]
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit/livekit.yaml:ro
+      - ./livekit/certs:/etc/livekit/certs:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  livekit-local:
+    profiles: [video-local]
+    image: ${LIVEKIT_LOCAL_IMAGE:-livekit/livekit-server:v1.13.11@sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20}
+    user: "${LIVEKIT_LOCAL_UID:-1000}:${LIVEKIT_LOCAL_GID:-1000}"
+    restart: unless-stopped
+    # Host networking with explicit loopback binds avoids advertising a Docker
+    # bridge ICE address. This local profile requires native Linux Docker Engine.
+    network_mode: host
+    command: [--config, /etc/livekit/local.yaml]
+    volumes:
+      - ./livekit/local/livekit.yaml:/etc/livekit/local.yaml:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  app-data:

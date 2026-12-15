@@ -1,0 +1,10 @@
+import { openDatabase, hashPassword } from './db.mjs';
+import { randomUUID } from 'node:crypto';
+const login=process.env.ADMIN_LOGIN;
+const password=process.env.ADMIN_PASSWORD;
+if(!login||!password||password.length<12) throw new Error('Укажите ADMIN_LOGIN и ADMIN_PASSWORD (не менее 12 символов) в окружении.');
+const db=openDatabase(process.env.DB_PATH||'data/platform.sqlite');
+if(db.prepare('SELECT 1 FROM users LIMIT 1').get()) throw new Error('Bootstrap доступен только для пустой базы. Используйте кабинет администратора.');
+db.prepare('INSERT INTO users(id,login,password_hash,name,role,created_at) VALUES(?,?,?,?,?,?)').run(randomUUID(),login,hashPassword(password),process.env.ADMIN_NAME||'Администратор','admin',new Date().toISOString());
+db.close();
+console.log('Аккаунт администратора создан. Пароль в журнал не выводится.');

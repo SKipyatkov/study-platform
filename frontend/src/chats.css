@@ -1,0 +1,16 @@
+.chat-dialog{margin:auto;padding:24px;width:min(92vw,440px);border:0;border-radius:20px;background:var(--surface,#fff);color:var(--text,#22233e)}
+.chat-dialog::backdrop{background:#12183288}
+.chat-dialog label,.chat-dialog textarea{display:block;width:100%;margin:16px 0}
+.chat-dialog textarea{min-height:110px;padding:12px;border:1px solid #9396a8;border-radius:10px;font:inherit}
+.chat-dialog button,.chat-actions button,.chat-reports button{margin-right:10px}
+.chat-picker{cursor:pointer;position:relative;padding:6px}
+.chat-picker input{position:absolute;width:1px;height:1px;opacity:0}
+.chat-picker:focus-within{outline:2px solid currentColor}
+.chat-file{display:grid;gap:6px;color:inherit;overflow-wrap:anywhere;margin:8px 0}
+.chat-file img{max-width:min(100%,300px);max-height:200px;object-fit:contain}
+.chat-reports,.chat-people{padding:18px;overflow:auto;overflow-wrap:anywhere}
+.chat-people{max-height:180px;flex-shrink:0}
+.chat-people div,.chat-actions,.chat-readonly{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chat-reports article,.chat-readonly{padding:14px 0;border-top:1px solid #9599b644}
+.chat-reports blockquote{margin:10px 0;padding-left:12px;border-left:3px solid #8484d7}
+.message a{color:inherit;text-decoration:underline}

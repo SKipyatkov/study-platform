@@ -1,0 +1,6 @@
+.env
+livekit/livekit.yaml
+livekit/certs/
+livekit/local/
+runner/runner.env
+__pycache__/

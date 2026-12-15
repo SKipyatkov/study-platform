@@ -1,0 +1,24 @@
+.notification-bell{position:relative}
+.notification-bell span,.chat-number{font:700 11px system-ui;background:#6740c8;color:white;border-radius:20px;min-width:19px;padding:3px 5px;text-align:center;margin-left:auto}
+.notification-bell span{position:absolute;top:-6px;right:-6px}
+.notification-dialog{color:var(--text);background:var(--panel);border:1px solid var(--border);width:min(465px,94vw);max-height:85dvh;border-radius:20px;padding:22px;box-shadow:0 12px 52px #16102c30;font-size:13px;overflow-wrap:anywhere}
+.notification-dialog::backdrop{background:#12102260}
+.notification-dialog header,.notification-dialog footer,.notification-tabs,.notification-dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notification-dialog h2{margin:0;font-size:21px}
+.notification-dialog button,.chat-reply,.chat-quote button{display:inline-flex;align-items:center;gap:6px;color:inherit;background:transparent;font-size:12px;font-weight:700;padding:8px}
+.notification-dialog label{justify-content:flex-start}
+.notification-dialog input{width:17px;height:17px;margin:0;accent-color:var(--purple)}
+.notification-tabs{margin:18px 0;justify-content:flex-start;background:var(--bg);border-radius:12px;padding:5px}
+.notification-tabs button{flex:1;justify-content:center;border-radius:9px}
+.notification-tabs button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 5px #15102a14}
+.notification-dialog article{border-top:1px solid var(--border);padding:16px;border-radius:12px;margin:8px 0}
+.notification-dialog article.new{background:var(--soft)}
+.notification-dialog p{margin:7px 0}
+.notification-dialog time{font-size:11px}
+.notification-dialog footer button,.notification-dialog .notification-read{color:var(--purple)}
+.chat-quote{display:flex;align-items:center;padding:8px 18px;font-size:12px;background:var(--soft)}
+.chat-quote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.messages .message{flex-shrink:0;overflow-wrap:anywhere}
+.messages blockquote{margin:7px 0;border-left:3px solid currentColor;padding-left:9px;opacity:.86;max-height:5em;overflow:auto;white-space:pre-wrap}
+.messages .chat-reply{font-size:11px;text-decoration:underline;padding:4px 0;margin-top:3px}
+@media(max-width:540px){.topbar{padding:0 10px;gap:5px}.top-actions{gap:4px}.breadcrumb{min-width:0}.breadcrumb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.notification-dialog{padding:15px}}
