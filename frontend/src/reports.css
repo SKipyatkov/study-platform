@@ -1,0 +1,16 @@
+.reports .panel{min-width:0;margin-bottom:20px;padding:24px}
+.report-filters,.report-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}
+.reports label{display:grid;gap:8px;min-width:0;font-size:13px;font-weight:650}
+.reports input,.reports select{width:100%;min-width:0}
+.report-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 8px}
+.reports p{font-size:13px;color:var(--text);opacity:.83;margin:12px 0 0}
+.report-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.report-summary strong{font-size:29px;font-variant-numeric:tabular-nums}
+.report-bar{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:10px;font-size:13px;margin:5px 0}
+.report-bar progress{accent-color:var(--purple);width:100%;height:12px}
+.report-select{max-width:320px}
+.report-scroll{overflow:auto;max-height:58vh;margin-top:16px}
+.report-scroll table{width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.report-scroll th{position:sticky;top:0;background:var(--input)}
+.report-scroll td,.report-scroll th{text-align:left;padding:13px 15px}
+@media(max-width:900px){.report-summary{grid-template-columns:1fr}.reports .panel{padding:16px}.report-tools{gap:10px}}

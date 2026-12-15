@@ -94,7 +94,7 @@ test('schema 6 migration preserves legacy reviews as accepted history and backup
     f.db.prepare('INSERT INTO reviews VALUES(?,?,?,?,?,?)').run('legacy-review',s.id,'teacher-1',2,'Старая проверка','2026-01-01T00:00:00.000Z');
     const project=f.db.prepare("SELECT code FROM projects WHERE id='project-1'").get().code;
     await f.close();f=null;f=await collaborationFixture({dbPath});
-    assert.equal(f.db.prepare('PRAGMA user_version').get().user_version,11);
+    assert.equal(f.db.prepare('PRAGMA user_version').get().user_version,12);
     let a=await assignment(f),restored=a.submissions[0];assert.equal(restored.grade,2);assert.equal(restored.outcome,'accepted');assert.equal(restored.reviewHistory.length,1);assert.equal(restored.reviewId,'legacy-review');
     assert.equal(f.db.prepare("SELECT code FROM projects WHERE id='project-1'").get().code,project);
     const corrected=await review(f,s.id,{grade:4,outcome:'needs_revision',comment:'Уточнить решение',replacesReviewId:'legacy-review',reason:'Уточнение проверки'});assert.equal(corrected.status,200);

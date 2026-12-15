@@ -1,0 +1,26 @@
+digraph activity {
+graph [bgcolor="white",ranksep=.28,nodesep=.28,pad=.15]
+node [fontname="DejaVu Sans", fontsize=13,shape=box,style="filled,rounded",fillcolor="#eef3fc",color="#354568",margin=".16,.09"]
+edge [fontname="DejaVu Sans",fontsize=11,color="#354568"]
+start [shape=circle,style=filled,fixedsize=true,width=.19,fillcolor="#172642",label=""]
+end [shape=doublecircle,style=filled,fixedsize=true,width=.18,fillcolor="#172642",label=""]
+save [label="Сохранить правки команды"]
+submit [label="Отправить номер попытки и версию"]
+check [shape=diamond,style=filled,label="Проверка запроса"]
+conflict [label="Обновить проект"]
+reuse [label="Вернуть готовую попытку"]
+snapshot [label="Зафиксировать снимок кода"]
+review [label="Проверить решение"]
+grade [shape=diamond,style=filled,label="Результат"]
+award [label="Записать зачёт и начислить опыт",fillcolor="#d9f6ec"]
+start -> save -> submit -> check
+check -> conflict [label="[конфликт]"]
+conflict -> save
+check -> reuse [label="[повтор]"]
+reuse -> end
+check -> snapshot [label="[новая попытка]"]
+snapshot -> review -> grade
+grade -> save [label="[доработка]"]
+grade -> award [label="[первый зачёт]"]
+award -> end
+}

@@ -1,0 +1,19 @@
+digraph team {
+graph [rankdir=TB, bgcolor="white", nodesep=.38, ranksep=.65, pad=.18]
+node [fontname="DejaVu Sans", fontsize=13, shape=record, color="#52689a", style="filled", fillcolor="#f2f6ff", margin=".15,.10"]
+edge [fontname="DejaVu Sans", fontsize=11, color="#354568", dir=both, arrowtail=teetee, arrowhead=crowodot]
+projects [label="{projects|PK  id}"]
+team_assignments [label="{team_assignments|PK  id\lFK  project_id (UQ)\l}"]
+users [label="{users|PK  id}"]
+team_assignment_members [label="{team_assignment_members|PK, FK  team_id\lPK, FK  student_id\lFK  assignment_id (UQ)\l}"]
+team_attempts [label="{team_attempts|PK, FK  team_id\lPK  attempt\lFK  submission_id (UQ)\lproject_revision\lsnapshot\l}",fillcolor="#d9f6ec"]
+submissions [label="{submissions|PK  id\lFK  assignment_id\l}"]
+reviews [label="{reviews|PK  id\lFK  submission_id (UQ)\lgrade\lcomment\l}"]
+projects -> team_assignments [arrowhead=teeodot]
+team_assignments -> team_assignment_members
+users -> team_assignment_members
+team_assignments -> team_attempts
+submissions -> team_attempts [arrowhead=teeodot]
+submissions -> reviews [arrowhead=teeodot]
+{rank=same; team_assignments; users; submissions}
+}

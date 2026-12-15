@@ -17,7 +17,7 @@
     "backup": "node scripts/backup.mjs create",
     "restore": "node scripts/backup.mjs restore",
     "build": "npm --prefix frontend run build",
-    "test": "node --test tests/*.test.mjs infra/runner/server.test.mjs",
+    "test": "node --test tests/*.test.mjs infra/runner/server.test.mjs frontend/report-model.test.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

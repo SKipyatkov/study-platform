@@ -1,0 +1,26 @@
+.exam-standalone{max-width:920px;margin:0 auto;padding:clamp(16px,5vw,60px) 18px}
+.exams{max-width:1040px;overflow-wrap:anywhere;font-size:14px;color:var(--text)}
+.exams .panel{margin:18px 0}
+.ex-row,.ex-pages{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.ex-row{justify-content:space-between}
+.ex-row h1,.ex-row h2{margin:0}
+.ex-row h2{font-size:20px}
+.ex-row strong{display:flex;gap:7px;align-items:center}
+.ex-row>select{width:auto;max-width:100%}
+.ex-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:0 16px}
+.exams fieldset,.ex-result article,.ex-result{border:none;border-top:1px solid var(--border);padding:16px 0 0;margin:16px 0;min-width:0}
+.exams label{display:grid;gap:8px;font-size:13px;font-weight:650;margin:14px 0}
+.exams :is(input,textarea,select){min-width:0;border-color:var(--border);font-weight:500;font-size:15px}
+.exams :is(input,textarea,select):focus{border-color:var(--purple)}
+.exams :is(button,input,textarea,select){max-width:100%}
+.exams summary{cursor:pointer;color:var(--purple);font-weight:750}
+.exams :is(textarea,pre){font:15px/1.6 monospace;white-space:pre-wrap;tab-size:4;resize:vertical}
+.exams pre{background:var(--input);padding:14px;border-radius:10px}
+.ex-prompt{margin:16px 0}
+.ex-prompt p{white-space:pre-wrap;margin:8px 0;font-size:16px}
+.ex-time{font-size:21px;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--purple);padding:10px 15px;border-radius:10px}
+.ex-urgent{background:#ffeadf;color:#922e16}
+.exams :is(.primary-button,.secondary-button){font-size:13px;min-height:42px}
+.ex-pages{gap:7px}
+.ex-pages button{padding:9px;min-width:42px}
+@media(max-width:600px){.exams :is(input,textarea,select){font-size:16px}.ex-row h1{font-size:22px}}

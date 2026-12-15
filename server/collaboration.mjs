@@ -27,7 +27,7 @@ export function createCollaboration(d) {
   const team = (p) =>
     one("SELECT * FROM project_teams WHERE project_id=?", p.id);
   function access(u, p, lessonId) {
-    if (!u || !p || u.blocked || u.role === "parent") return false;
+    if (!u || !p || u.blocked || u.role === "parent" || d.examLocked?.(u)) return false;
     if (u.role === "admin") return true;
     const t = team(p);
     if (t) {
@@ -543,6 +543,9 @@ export function createCollaboration(d) {
     run("INSERT INTO project_context VALUES(?,?,?)", p.id, l.id, l.course_id);
   }
   return {
+    disconnectStudent(id) {
+      for (const ws of wss.clients) if (ws._collabUserId === id) ws.close(1008, "Exam started");
+    },
     bindPersonal,
     access,
     readOnly,

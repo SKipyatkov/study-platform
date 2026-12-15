@@ -1,3 +1,4 @@
+import {createExams} from './exams.mjs';
 import {createChat} from './chat.mjs';
 import { createNotifications } from './notifications.mjs';
 import { createModules } from './modules.mjs';
@@ -166,6 +167,7 @@ export function createApp(options = {}) {
     ensure((req.headers['content-type'] || '').split(';')[0] === 'application/json',415,'Ожидается application/json');
     const chunks=[]; let bytes=0;
     for await (const chunk of req) { bytes+=Buffer.byteLength(chunk); ensure(bytes<=limit,413,'Слишком большой запрос'); chunks.push(typeof chunk==='string'?Buffer.from(chunk):chunk); }
+    if(req.schoolStudent) exams.ensureUnlocked(req.schoolStudent);
     const data=Buffer.concat(chunks).toString('utf8');
     try { const parsed = JSON.parse(data || '{}'); ensure(parsed && typeof parsed==='object' && !Array.isArray(parsed)); return parsed; }
     catch(e) { if (e instanceof ApiError) throw e; fail(400,'Некорректный JSON'); }
@@ -187,7 +189,8 @@ export function createApp(options = {}) {
   const rewards=createRewards({db,one,all,run,ensure,uid,nowMs,timestamp,audit,isAdmin,body,send,textField,sessionUser,idempotent});
   const modules=createModules({db,one,all,ensure,run,body,send,sessionUser,audit,timestamp,rewards});
   const whiteboard=createWhiteboard({db,one,all,run,ensure,body,send,refreshUser:sessionUser,timestamp,nowMs});
-  const collaboration=createCollaboration({db,one,all,run,ensure,refreshUser:sessionUser,timestamp,configuredOrigin,production});
+  const exams=createExams({db,one,all,run,ensure,textField,nowMs,timestamp,send,body,uid,demo,sessionUser,audit,onStart:id=>collaboration.disconnectStudent(id)});
+  const collaboration=createCollaboration({examLocked:exams.activeId,db,one,all,run,ensure,refreshUser:sessionUser,timestamp,configuredOrigin,production});
   const video=createVideo({db,one,all,run,ensure,textField,body,send,isAdmin,lessonById,refreshUser:sessionUser,audit,production,config:options.videoConfig,client:options.videoClient});
   const chat=createChat({db,one,all,run,ensure,textField,isAdmin,requireAdmin,uid,nowMs,timestamp,audit,body,send,freshUser:freshHomeworkUser,conversationById,readOnly:(u,c)=>completion.readOnly(u,c)});
   const completion=createCompletion({rewards,db,one,all,run,ensure,textField,body,send,isAdmin,requireAdmin,studentAccess,audit,timestamp,demo,refreshUser:sessionUser,onComplete:video.reconcileUser});
@@ -237,9 +240,14 @@ export function createApp(options = {}) {
       }
       const rawCookie = (req.headers.cookie || '').split(';').map(v=>v.trim()).find(v=>v.startsWith('mk_session='))?.slice(11);
       const user = sessionUser(req);
-      if (path==='/api/me' && method==='GET') return send(res,200,{user:user?publicUser(user):null,demo});
+      if (path==='/api/me' && method==='GET') return send(res,200,{user:user?publicUser(user):null,demo,activeExamId:exams.activeId(user)});
       ensure(user,401,'Войдите в аккаунт');
       if(path==='/api/logout' && method==='POST') {run('DELETE FROM sessions WHERE token_hash=?',digest(rawCookie));return send(res,200,{ok:true},{'Set-Cookie':`mk_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${production?'; Secure':''}`});}
+      if(path==='/api/exams'||path.startsWith('/api/exams/'))return await exams.route(req,res,user,path,method);
+      if(user.role==='student'){
+        exams.ensureUnlocked(user);
+        req.schoolStudent=user;
+      }
       if(await notifications.route(req,res,user,path,method)) return;
       if(await modules(req,res,user,path,method)) return;
       if(await rewards.route(req,res,user,path,method)) return;
@@ -605,6 +613,8 @@ export function createApp(options = {}) {
   const server=createServer(handler);
   collaboration.attach(server);
   const originalClose=server.close.bind(server);server.close=(...args)=>{collaboration.close();return originalClose(...args);};
+  server.on('listening',exams.startSweep);
+  server.on('close',exams.stopSweep);
   server.on('listening',()=>video.startSweep());
   server.on('close',()=>video.stopSweep());
   return {db,handler,server,video,collaboration,whiteboard};

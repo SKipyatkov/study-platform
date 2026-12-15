@@ -63,6 +63,7 @@ export function openDatabase(path = ':memory:') {
   migrateV9(db);
   migrateV10(db);
   migrateV11(db);
+  migrateV12(db);
   return db;
 }
 export function migrateV2(db) {
@@ -327,5 +328,26 @@ export function migrateV11(db) {
       moderator_id TEXT NOT NULL REFERENCES users(id), reason TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS chat_timeline ON messages(conversation_id,created_at);
     PRAGMA user_version=11;
+  `));
+}
+
+export function migrateV12(db) {
+  if (db.prepare('PRAGMA user_version').get().user_version >= 12) return;
+  transaction(db, () => db.exec(`
+    CREATE TABLE IF NOT EXISTS exams (
+      id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id), title TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK(kind IN ('ОГЭ','ЕГЭ')), duration INTEGER NOT NULL,
+      opens_at TEXT NOT NULL, closes_at TEXT NOT NULL, questions TEXT NOT NULL, count INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS exam_attempts (
+      id TEXT PRIMARY KEY, exam_id TEXT NOT NULL REFERENCES exams(id),
+      student_id TEXT NOT NULL REFERENCES users(id), teacher_id TEXT NOT NULL REFERENCES users(id),
+      started_at TEXT NOT NULL, ends_at TEXT NOT NULL, submitted_at TEXT, graded_at TEXT,
+      status TEXT NOT NULL CHECK(status IN ('active','pending','graded')),
+      seed TEXT NOT NULL, questions TEXT NOT NULL, answers TEXT NOT NULL DEFAULT '{}',
+      grades TEXT NOT NULL DEFAULT '{}', revision INTEGER NOT NULL DEFAULT 0,
+      UNIQUE(exam_id,student_id));
+    CREATE UNIQUE INDEX IF NOT EXISTS exam_one_active ON exam_attempts(student_id) WHERE status='active';
+    CREATE INDEX IF NOT EXISTS exam_due ON exam_attempts(ends_at) WHERE status='active';
+    PRAGMA user_version=12;
   `));
 }

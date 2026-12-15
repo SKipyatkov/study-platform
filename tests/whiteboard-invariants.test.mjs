@@ -107,7 +107,7 @@ test('schema 5 migration preserves existing projects and school records while ad
     const count=f.db.prepare('SELECT count(*) AS n FROM ledger').get().n;
     f.db.exec('DROP TABLE whiteboard_operations; DROP TABLE lesson_whiteboards; PRAGMA user_version=5');
     await f.close();f=null;f=await whiteboardFixture({dbPath});
-    assert.equal(f.db.prepare('PRAGMA user_version').get().user_version,11);
+    assert.equal(f.db.prepare('PRAGMA user_version').get().user_version,12);
     assert.equal((await f.request('/projects/project-1','student')).data.project.code,original);
     assert.equal(f.db.prepare('SELECT count(*) AS n FROM ledger').get().n,count);
     assert.deepEqual((await f.board('teacher')).data.board.elements,[]);assert.deepEqual(f.db.prepare('PRAGMA foreign_key_check').all(),[]);

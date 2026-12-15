@@ -212,7 +212,7 @@ test('v3 migration preserves school records and persisted video generations surv
     // Removing the sole v4 table leaves the genuine v3 table layout.
     db.exec('DROP TABLE video_room_versions; PRAGMA user_version=3');db.close();db=null;
     db=openDatabase(path);
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version,11);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version,12);
     assert.equal(db.prepare('SELECT count(*) AS n FROM users').get().n,users);
     db.prepare('INSERT INTO video_room_versions VALUES(?,?)').run('lesson-python',7);
     db.close();db=null;db=openDatabase(path);

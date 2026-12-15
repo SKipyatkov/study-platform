@@ -99,7 +99,7 @@ test('schema 7 upgrade preserves personal reviews and backup restores team snaps
     assert.equal((await review(f,personal.data.submission.id,{grade:4,outcome:'accepted',comment:'Сохранить проверку'})).status,200);
     const original=(await f.request('/assignments/assignment-web','student')).data.assignment;
     f.db.exec('DROP TABLE team_attempts; DROP TABLE team_assignment_members; DROP TABLE team_assignments; PRAGMA user_version=7');
-    await f.close();f=null;f=await collaborationFixture({dbPath});assert.equal(f.db.prepare('PRAGMA user_version').get().user_version,11);
+    await f.close();f=null;f=await collaborationFixture({dbPath});assert.equal(f.db.prepare('PRAGMA user_version').get().user_version,12);
     assert.deepEqual((await f.request('/assignments/assignment-web','student')).data.assignment,original);
     const p=await setup(f);assert.equal((await bind(f,p)).status,200);const a=await assignment(f),envelope={expectedAttempt:1,expectedRevision:a.team.projectRevision};
     const s=await f.request(`/team-assignments/${a.team.id}/submissions`,'student2',envelope);assert.equal(s.status,200);
